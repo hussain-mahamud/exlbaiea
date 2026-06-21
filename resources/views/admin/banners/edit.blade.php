@@ -1,0 +1,49 @@
+@extends('layouts.admin')
+@section('title', 'Edit Banner')
+@section('page-title', 'Edit Hero Banner')
+
+@section('content')
+<div class="max-w-2xl">
+    <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
+        <form action="{{ route('admin.banners.update', $banner) }}" method="POST" enctype="multipart/form-data" class="space-y-5">
+            @csrf @method('PUT')
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Banner Image</label>
+                <img src="{{ asset('storage/'.$banner->image) }}" class="h-24 w-full object-cover rounded-lg border mb-2">
+                <input type="file" name="image" accept="image/*" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-[#1a5276]/10 file:text-[#1a5276] file:font-medium hover:file:bg-[#1a5276]/20">
+                <p class="text-xs text-gray-400 mt-1">Upload new image to replace current</p>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Title</label>
+                <input type="text" name="title" value="{{ old('title', $banner->title) }}" class="w-full px-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#1a5276]/30">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Subtitle</label>
+                <input type="text" name="subtitle" value="{{ old('subtitle', $banner->subtitle) }}" class="w-full px-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#1a5276]/30">
+            </div>
+            <div class="grid md:grid-cols-2 gap-5">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Button Text</label>
+                    <input type="text" name="button_text" value="{{ old('button_text', $banner->button_text) }}" class="w-full px-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#1a5276]/30">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Button URL</label>
+                    <input type="text" name="button_url" value="{{ old('button_url', $banner->button_url) }}" class="w-full px-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#1a5276]/30">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Sort Order</label>
+                    <input type="number" name="sort_order" value="{{ old('sort_order', $banner->sort_order) }}" min="0" class="w-full px-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#1a5276]/30">
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <input type="checkbox" name="is_active" id="is_active" value="1" {{ old('is_active', $banner->is_active) ? 'checked' : '' }} class="rounded border-gray-300">
+                <label for="is_active" class="text-sm font-medium text-gray-700">Active (show on homepage)</label>
+            </div>
+            <div class="flex gap-3 pt-2">
+                <button type="submit" class="px-6 py-2.5 bg-[#1a5276] text-white text-sm font-semibold rounded-lg hover:bg-[#154360] transition"><i class="fas fa-save mr-2"></i>Update Banner</button>
+                <a href="{{ route('admin.banners.index') }}" class="px-6 py-2.5 border border-gray-300 text-gray-600 text-sm font-medium rounded-lg hover:bg-gray-50 transition">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+@endsection
