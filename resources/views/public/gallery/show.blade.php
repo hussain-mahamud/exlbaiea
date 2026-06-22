@@ -25,10 +25,11 @@
         @else
             <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                 @foreach($images as $image)
-                    <div class="overflow-hidden rounded-xl aspect-square shadow-sm hover:shadow-md transition">
+                    <div class="rounded-xl shadow-sm hover:shadow-md transition overflow-hidden" style="height:220px; cursor:pointer"
+                         onclick="openLightbox('{{ asset('storage/'.$image->image) }}', '{{ addslashes($image->caption ?? $album->title) }}')">
                         <img src="{{ asset('storage/'.$image->image) }}" alt="{{ $image->caption ?? $album->title }}"
-                             class="w-full h-full object-cover hover:scale-105 transition duration-500 cursor-pointer"
-                             onclick="openLightbox('{{ asset('storage/'.$image->image) }}', '{{ addslashes($image->caption ?? '') }}')">
+                             style="width:100%; height:100%; object-fit:cover; display:block; transition:transform 0.5s"
+                             onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
                     </div>
                 @endforeach
             </div>
@@ -36,29 +37,37 @@
     </div>
 </section>
 
-{{-- Simple Lightbox --}}
-<div id="lightbox" class="fixed inset-0 bg-black/90 z-50 hidden items-center justify-center" onclick="closeLightbox()">
-    <button class="absolute top-4 right-4 text-white text-3xl hover:text-gray-300 z-10" onclick="closeLightbox()">
-        <i class="fas fa-times"></i>
-    </button>
-    <div class="max-w-5xl max-h-screen p-4" onclick="event.stopPropagation()">
-        <img id="lightbox-img" src="" alt="" class="max-w-full max-h-[85vh] object-contain rounded-lg">
-        <p id="lightbox-caption" class="text-gray-300 text-center text-sm mt-3"></p>
+{{-- Image Modal --}}
+<div id="lightbox" onclick="closeLightbox()" style="z-index:9999; display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); align-items:center; justify-content:center;">
+    <div onclick="event.stopPropagation()" style="position:relative; width:700px; max-width:90vw; background:#fff; border-radius:12px; overflow:hidden; box-shadow:0 25px 60px rgba(0,0,0,0.4);">
+        {{-- Header --}}
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:12px 16px; border-bottom:1px solid #e5e7eb;">
+            <span id="lightbox-caption" style="font-size:14px; font-weight:600; color:#374151;">Image Preview</span>
+            <button onclick="closeLightbox()" style="width:32px; height:32px; border-radius:50%; border:none; background:#f3f4f6; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:14px; color:#6b7280;">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        {{-- Image --}}
+        <div style="width:100%; height:460px; background:#f9fafb; display:flex; align-items:center; justify-content:center;">
+            <img id="lightbox-img" src="" alt="" style="max-width:100%; max-height:100%; object-fit:contain;">
+        </div>
     </div>
 </div>
 
 <script>
 function openLightbox(src, caption) {
     document.getElementById('lightbox-img').src = src;
-    document.getElementById('lightbox-caption').textContent = caption;
+    const cap = document.getElementById('lightbox-caption');
+    cap.textContent = caption || 'Image Preview';
     const lb = document.getElementById('lightbox');
-    lb.classList.remove('hidden');
-    lb.classList.add('flex');
+    lb.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
 }
 function closeLightbox() {
     const lb = document.getElementById('lightbox');
-    lb.classList.add('hidden');
-    lb.classList.remove('flex');
+    lb.style.display = 'none';
+    document.getElementById('lightbox-img').src = '';
+    document.body.style.overflow = '';
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
 </script>

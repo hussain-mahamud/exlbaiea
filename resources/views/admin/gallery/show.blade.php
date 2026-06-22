@@ -15,8 +15,8 @@
         @csrf
 
         {{-- Drop zone --}}
-        <div class="relative border-2 border-dashed border-gray-300 rounded-xl p-8 text-center hover:border-[#1a5276] transition cursor-pointer"
-             :class="previews.length ? 'border-[#1a5276] bg-[#1a5276]/5' : ''"
+        <div class="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center hover:border-[#1a5276] transition cursor-pointer"
+             :class="previews.length ? 'border-[#1a5276] bg-[#1a5276]/5 py-4' : ''"
              @click="$refs.fileInput.click()"
              @dragover.prevent @drop.prevent="handleDrop($event)">
             <input type="file" name="images[]" multiple accept="image/*" x-ref="fileInput"
@@ -29,23 +29,26 @@
                 </div>
             </template>
             <template x-if="previews.length">
-                <div @click.stop>
-                    <div class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2 mb-3">
-                        <template x-for="(src, i) in previews" :key="i">
-                            <div class="relative group">
-                                <img :src="src" class="w-full aspect-square object-cover rounded-lg border border-gray-200">
-                                <button type="button" @click="removePreview(i)"
-                                        class="absolute -top-1.5 -right-1.5 w-5 h-5 bg-red-500 text-white rounded-full text-xs flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
-                                    <i class="fas fa-times"></i>
-                                </button>
-                            </div>
-                        </template>
-                    </div>
-                    <button type="button" @click="$refs.fileInput.click()"
-                            class="text-xs text-[#1a5276] hover:underline"><i class="fas fa-plus mr-1"></i>Add more</button>
-                </div>
+                <p class="text-xs text-gray-500"><i class="fas fa-check-circle text-green-500 mr-1"></i><span x-text="previews.length"></span> image(s) selected — drag more here or click to add</p>
             </template>
         </div>
+
+        {{-- Preview grid (outside drop zone so padding-top trick works correctly) --}}
+        <template x-if="previews.length">
+            <div class="mt-4">
+                <div class="flex flex-wrap gap-3 mb-3">
+                    <template x-for="(src, i) in previews" :key="i">
+                        <div class="relative group rounded-lg border border-gray-200 shrink-0" style="width:calc(25% - 0.75rem); height:200px; overflow:hidden">
+                            <img :src="src" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover">
+                            <button type="button" @click="removePreview(i)"
+                                    class="absolute top-1 right-1 w-6 h-6 bg-red-500 text-white rounded-full text-xs flex items-center justify-center opacity-0 group-hover:opacity-100 transition" style="z-index:2">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </template>
 
         <div class="flex items-center gap-3 mt-4">
             <button type="submit" x-show="previews.length" x-cloak
@@ -66,13 +69,13 @@
     @if($album->images->isEmpty())
         <div class="text-center py-12 text-gray-400"><i class="fas fa-images text-4xl mb-3 block"></i>No images yet. Upload some above.</div>
     @else
-        <div class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-7 lg:grid-cols-8 gap-3">
+        <div class="flex flex-wrap gap-3">
             @foreach($album->images as $image)
-                <div class="relative group w-full" style="padding-top:100%">
+                <div class="relative group rounded-lg border border-gray-100 shrink-0" style="width:calc(25% - 0.75rem); height:200px; overflow:hidden">
                     <img src="{{ asset('storage/'.$image->image) }}" alt=""
-                         class="absolute inset-0 w-full h-full object-cover rounded-lg border border-gray-100 cursor-pointer"
+                         style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; cursor:pointer"
                          onclick="openLightbox('{{ asset('storage/'.$image->image) }}')">
-                    <div class="absolute inset-0 bg-black/50 rounded-lg opacity-0 group-hover:opacity-100 transition flex items-center justify-center gap-2">
+                    <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition flex items-center justify-center gap-2" style="z-index:1">
                         <button onclick="openLightbox('{{ asset('storage/'.$image->image) }}')"
                                 class="w-8 h-8 bg-white/20 text-white rounded-full flex items-center justify-center hover:bg-white/40 transition text-xs">
                             <i class="fas fa-eye"></i>
@@ -91,11 +94,20 @@
     @endif
 </div>
 
-{{-- Lightbox --}}
-<div id="lb" class="fixed inset-0 bg-black/90 z-50 hidden items-center justify-center" onclick="closeLb()">
-    <button class="absolute top-4 right-4 text-white text-3xl hover:text-gray-300 z-10" onclick="closeLb()"><i class="fas fa-times"></i></button>
-    <div class="max-w-5xl max-h-screen p-4" onclick="event.stopPropagation()">
-        <img id="lb-img" src="" alt="" class="max-w-full max-h-[85vh] object-contain rounded-lg">
+{{-- Image Modal --}}
+<div id="lb" onclick="closeLb()" style="z-index:9999; display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); align-items:center; justify-content:center;">
+    <div onclick="event.stopPropagation()" style="position:relative; width:700px; max-width:90vw; background:#fff; border-radius:12px; overflow:hidden; box-shadow:0 25px 60px rgba(0,0,0,0.4);">
+        {{-- Header --}}
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:12px 16px; border-bottom:1px solid #e5e7eb;">
+            <span style="font-size:14px; font-weight:600; color:#374151;">Image Preview</span>
+            <button onclick="closeLb()" style="width:32px; height:32px; border-radius:50%; border:none; background:#f3f4f6; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:14px; color:#6b7280;">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        {{-- Image --}}
+        <div style="width:100%; height:460px; background:#f9fafb; display:flex; align-items:center; justify-content:center;">
+            <img id="lb-img" src="" alt="" style="max-width:100%; max-height:100%; object-fit:contain;">
+        </div>
     </div>
 </div>
 
@@ -103,12 +115,14 @@
 function openLightbox(src) {
     document.getElementById('lb-img').src = src;
     const lb = document.getElementById('lb');
-    lb.classList.remove('hidden');
-    lb.classList.add('flex');
+    lb.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
 }
 function closeLb() {
-    document.getElementById('lb').classList.add('hidden');
-    document.getElementById('lb').classList.remove('flex');
+    const lb = document.getElementById('lb');
+    lb.style.display = 'none';
+    lb.querySelector('#lb-img').src = '';
+    document.body.style.overflow = '';
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLb(); });
 
